@@ -1,0 +1,91 @@
+server:
+  port: 8000
+
+spring:
+
+  application:
+    name: gateway-service
+
+
+  cloud:
+
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth-sign-in
+              uri: lb://ACCOUNTS-SERVICE
+              predicates:
+                - Path=/login
+                - Method=POST
+
+            - id: auth-sign-out
+              uri: lb://ACCOUNTS-SERVICE
+              predicates:
+                - Path=/logout
+                - Method=POST
+
+            - id: accounts-sign-in
+              uri: lb://ACCOUNTS-SERVICE
+              predicates:
+                - Path=/accounts
+                - Method=POST
+
+            - id: accounts-service-protected
+              uri: lb://ACCOUNTS-SERVICE
+              predicates:
+                - Path=/accounts/**
+                - Method=GET
+              filters:
+                - TokenAuthenticationFilter
+
+            - id: accounts-service-protected
+              uri: lb://ACCOUNTS-SERVICE
+              predicates:
+                - Path=/accounts/**
+                - Method=POST, PATCH, PUT, DELETE
+              filters:
+                - TokenAuthenticationFilter
+
+            - id: demo-service-public-1
+              uri: lb://DEMO-SERVICE
+              predicates:
+                - Path=/carts/**,/carts
+              filters:
+                - TokenAuthenticationFilter
+
+            - id: demo-service-protected
+              uri: lb://DEMO-SERVICE
+              predicates:
+                - Path=/**
+                - Method=POST, PATCH, PUT, DELETE
+              filters:
+                - TokenAuthenticationFilter
+
+            - id: demo-service-public
+              uri: lb://DEMO-SERVICE
+              predicates:
+                - Path=/**
+
+custom:
+  jwt:
+    secrets:
+      app-key:
+
+eureka:
+  instance:
+    instance-id: "${spring.application.name}:${server.port}:${random.uuid}"
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+

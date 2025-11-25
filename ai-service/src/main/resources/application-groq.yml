@@ -1,0 +1,39 @@
+server:
+  port: 8089
+
+spring:
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3308/test_db
+    username: app1
+    password: app1!
+
+  ai:
+    vectorstore:
+      chroma:
+        client:
+          port: 18888
+
+        tenant-name: demo-service
+        database-name: demo
+
+        initialize-schema: true
+        collection-name: products
+
+    openai:
+      api-key:
+      base-url: https://api.groq.com/openai
+
+      embedding:
+        base-url: http://localhost:11434
+        options:
+          model: bge-m3:latest
+
+      chat:
+        options:
+          model: llama-3.1-8b-instant
+          temperature: 0.7
+
+
+

@@ -1,0 +1,4 @@
+rootProject.name = 'ai-service'
+
+include(":core")
+project(":core").projectDir = file("../core")
